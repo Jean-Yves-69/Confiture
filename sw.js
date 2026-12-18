@@ -1,5 +1,5 @@
 // Changer VERSION à chaque mise à jour des fichiers (confiture-v2, v3...).
-const VERSION = 'confiture-v2';
+const VERSION = 'confiture-v3';
 const FILES = [
   './', 'index.html', 'manifest.json', 'etiquette.jpg',
   'icones/icone-192.png', 'icones/icone-512.png', 'icones/apple-touch-icon.png',

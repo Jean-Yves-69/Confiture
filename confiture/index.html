@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Confiture de bons moments</title>
+<meta name="theme-color" content="#EFEAE2">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Confiture">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icones/icone-192.png">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<style>
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:400;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Atkinson Hyperlegible';font-weight:700;font-display:swap;src:url(fonts/atkinson-hyperlegible-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:400;font-display:swap;src:url(fonts/caveat-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:'Caveat';font-weight:700;font-display:swap;src:url(fonts/caveat-latin-700-normal.woff2) format('woff2')}
+/* Le pot posé sur une table en bois, contre un mur clair, comme sur la photo.
+   L'étiquette vichy est le seul bouton d'entrée. Les papiers sont écrits à la main (Caveat). */
+:root{color-scheme:light;--wall:#EFEAE2;--wall2:#E4DED4;--wood:#D8B48A;--wood2:#C99C6C;--ink:#2B2622;--soft:#6B625A;--red:#D9262E;--panel:#FFFDF9;--line:#DDD3C6}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--wall);color:var(--ink);font:17px/1.5 'Atkinson Hyperlegible',system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit}
+.btn{display:block;width:100%;min-height:52px;border-radius:14px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:18px;cursor:pointer;padding:10px 16px}
+.btn.alt{background:var(--panel);color:var(--ink);border:1.5px solid var(--line)}
+.btn.quiet{background:none;color:var(--soft);font-weight:400;min-height:44px;font-size:16px}
+.btn:focus-visible,.link:focus-visible,.label:focus-visible,.dot:focus-visible,textarea:focus-visible,.shelfjar:focus-visible{outline:3px solid #2E7BC4;outline-offset:3px}
+.link{background:none;border:0;color:var(--soft);font-size:15px;min-height:44px;padding:0 8px;cursor:pointer}
+.view{display:none;min-height:100vh;min-height:100dvh}
+.view.on{display:flex;flex-direction:column}
+.wrap{width:100%;max-width:480px;margin:0 auto;padding:max(14px,env(safe-area-inset-top)) 18px max(22px,env(safe-area-inset-bottom))}
+h1,h2{font-family:'Caveat',cursive;font-weight:700;margin:0;line-height:1.1}
+h2{font-size:34px}
+
+/* Accueil */
+#home{background:linear-gradient(var(--wall),var(--wall2))}
+#home .wrap{display:flex;flex-direction:column;flex:1;padding-bottom:0}
+.under::after{content:'';display:block;height:max(22px,env(safe-area-inset-bottom))}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:44px}
+.count{font-size:15px;color:var(--soft);padding-left:4px}
+.stage{flex:1;display:flex;align-items:flex-end;justify-content:center;padding-top:20px}
+.jar{position:relative;flex:none;width:min(78vw,330px);width:min(78vw,330px,calc((100dvh - 350px)*.714));margin-bottom:-26px;z-index:2}
+.jar svg{display:block;width:100%;height:auto;overflow:visible}
+.label{position:absolute;left:15%;width:70%;top:40%;padding:0;border:0;background:none;cursor:pointer;border-radius:8px;box-shadow:0 2px 6px rgba(0,0,0,.18)}
+.label img{display:block;width:100%;height:auto;border-radius:8px}
+.label.hint{animation:hint 2.4s ease-in-out infinite}
+@keyframes hint{0%,100%{transform:scale(1)}50%{transform:scale(1.035)}}
+#lid{transform-box:view-box;transform-origin:230px 50px;transition:transform .55s cubic-bezier(.4,1.4,.6,1)}
+.jar.open #lid{transform:translate(62px,-6px) rotate(70deg)}
+.fall{animation:fall .9s cubic-bezier(.5,0,.75,.4) both}
+@keyframes fall{0%{transform:translateY(-330px) rotate(-30deg);opacity:0}15%{opacity:1}80%{transform:translateY(6px)}100%{transform:none}}
+.under{min-height:150px;padding-top:34px;flex:none;background:var(--wood);box-shadow:0 0 0 100vmax var(--wood);clip-path:inset(0 -100vmax -100vmax);display:flex;flex-direction:column;gap:10px;justify-content:flex-start}
+.tip{text-align:center;color:#5a3f24;font-size:16px;margin:6px 0 0}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+
+/* Feuille de choix */
+.sheet{position:fixed;inset:0;background:rgba(43,38,34,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.sheet.on{display:flex}
+.sheet .pane{width:100%;max-width:480px;background:var(--panel);border-radius:22px 22px 0 0;padding:22px 18px max(18px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet .more{display:flex;flex-wrap:wrap;justify-content:center;gap:2px;margin-top:4px}
+.sheet p{margin:0 0 4px;text-align:center;color:var(--soft)}
+
+/* Post-it */
+#write{background:var(--wall)}
+#write .wrap{display:flex;flex-direction:column;gap:18px;flex:1}
+.postit{--paper:#FCE9A6;position:relative;width:100%;aspect-ratio:1;background:var(--paper);box-shadow:0 18px 24px -16px rgba(60,40,20,.55),0 2px 3px rgba(0,0,0,.08);transform:rotate(-1.5deg);padding:34px 24px 20px;transition:background .25s}
+.postit::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:rgba(0,0,0,.05)}
+.postit textarea{width:100%;height:100%;border:0;background:transparent;resize:none;font:700 29px/1.25 'Caveat',cursive;color:#2B2622;padding:0}
+.postit textarea::placeholder{color:rgba(43,38,34,.38)}
+.postit textarea:focus{outline:none}
+.postit .when{position:absolute;right:18px;bottom:10px;font:400 20px 'Caveat',cursive;color:rgba(43,38,34,.55)}
+.postit.rollup{animation:rollup .6s ease-in forwards;transform-origin:50% 100%}
+@keyframes rollup{0%{transform:rotate(-1.5deg)}60%{transform:scale(.5,.12)}100%{transform:scale(.25,.08) translateY(-400px);opacity:0}}
+.dots{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.dot{width:40px;height:40px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 1px rgba(0,0,0,.1)}
+.dot[aria-pressed=true]{border-color:var(--ink)}
+.actions{display:flex;flex-direction:column;gap:8px;margin-top:auto}
+
+/* Lecture d'un mot */
+.reader{position:fixed;inset:0;background:rgba(43,38,34,.45);display:none;align-items:center;justify-content:center;z-index:30;padding:20px}
+.reader.on{display:flex}
+.reader .box{width:100%;max-width:400px;display:flex;flex-direction:column;gap:14px}
+.paper{--paper:#FCE9A6;background:var(--paper);aspect-ratio:1;padding:34px 24px 20px;position:relative;box-shadow:0 18px 30px -14px rgba(0,0,0,.5);transform:rotate(1deg);animation:unroll .55s cubic-bezier(.3,1.3,.5,1) both;transform-origin:50% 0;overflow:auto}
+.paper::before{content:"";position:absolute;left:0;right:0;top:0;height:22px;background:rgba(0,0,0,.05)}
+@keyframes unroll{from{transform:scale(.3,.08);opacity:0}to{transform:rotate(1deg)}}
+.paper .txt{font:700 29px/1.25 'Caveat',cursive;white-space:pre-wrap;overflow-wrap:anywhere}
+.paper .date{font:400 20px 'Caveat',cursive;color:rgba(43,38,34,.6);text-align:right;margin-top:10px}
+
+/* Listes */
+.page{background:var(--wall)}
+.page .wrap{display:flex;flex-direction:column;gap:16px}
+.head{display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:16px}
+.grid .paper{aspect-ratio:auto;min-height:140px;padding:26px 14px 10px;animation:none;transform:rotate(var(--r,0deg))}
+.grid .paper .txt{font-size:22px}
+.grid .paper .date{font-size:16px}
+.empty{color:var(--soft);text-align:center;margin:30px 0}
+.shelf{display:flex;flex-direction:column;gap:12px}
+.shelfjar{display:flex;align-items:center;gap:14px;background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:12px 14px;text-align:left;cursor:pointer;width:100%}
+.shelfjar svg{flex:none;width:40px;height:52px}
+.shelfjar b{display:block;font-family:'Caveat',cursive;font-size:26px;line-height:1.1}
+.shelfjar span{color:var(--soft);font-size:15px}
+
+/* Présentation */
+.intro{background:var(--wall)}
+.intro .wrap{display:flex;flex-direction:column;gap:14px}
+.intro .tag{width:min(70vw,280px);margin:8px auto 0;display:block;border-radius:10px;box-shadow:0 4px 10px rgba(0,0,0,.15)}
+.intro p{margin:0}
+.intro h3{margin:8px 0 0;font-size:18px}
+.intro ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:8px}
+.intro .note{color:var(--soft);font-size:15px}
+
+/* Fenêtre de confirmation */
+.ask{position:fixed;inset:0;background:rgba(43,38,34,.45);display:none;align-items:center;justify-content:center;z-index:40;padding:20px}
+.ask.on{display:flex}
+.ask .pane{background:var(--panel);border-radius:18px;padding:22px 18px 14px;max-width:400px;width:100%;display:flex;flex-direction:column;gap:10px}
+.ask p{margin:0}
+.ask input{font:700 26px 'Caveat',cursive;border:1.5px solid var(--line);border-radius:10px;padding:6px 12px;width:100%;background:#fff}
+.toast{position:fixed;left:50%;top:max(56px,calc(env(safe-area-inset-top) + 44px));transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;z-index:50;display:none;max-width:90vw;text-align:center}
+.toast.on{display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<!-- Accueil : le pot -->
+<section id="home" class="view">
+  <div class="wrap">
+    <div class="top">
+      <span class="count" id="count"></span>
+      <button class="link" id="openIntro">Comment ça marche ?</button>
+    </div>
+    <div class="stage">
+      <div class="jar" id="jar">
+        <svg viewBox="0 0 300 420" aria-hidden="true">
+          <defs>
+            <clipPath id="inside"><path d="M74,74 L226,74 Q256,82 256,112 L256,378 Q256,399 235,399 L65,399 Q44,399 44,378 L44,112 Q44,82 74,74 Z"/></clipPath>
+            <linearGradient id="metal" x1="0" x2="1">
+              <stop offset="0" stop-color="#8E959B"/><stop offset=".25" stop-color="#E4E7EA"/><stop offset=".55" stop-color="#B9BEC3"/><stop offset="1" stop-color="#7D848A"/>
+            </linearGradient>
+            <linearGradient id="glass" x1="0" x2="1">
+              <stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".2" stop-color="#fff" stop-opacity=".15"/><stop offset=".8" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity=".45"/>
+            </linearGradient>
+          </defs>
+          <ellipse cx="150" cy="408" rx="125" ry="10" fill="#7A5530" opacity=".28"/>
+          <path d="M70,48 L230,48 L230,70 Q262,78 262,110 L262,380 Q262,405 237,405 L63,405 Q38,405 38,380 L38,110 Q38,78 70,70 Z" fill="#F4F1EC" fill-opacity=".45"/>
+          <g clip-path="url(#inside)" id="rolls"></g>
+          <path d="M70,48 L230,48 L230,70 Q262,78 262,110 L262,380 Q262,405 237,405 L63,405 Q38,405 38,380 L38,110 Q38,78 70,70 Z" fill="url(#glass)" stroke="#9AA9B0" stroke-opacity=".7" stroke-width="3"/>
+          <path d="M72,56 H228 M72,63 H228" stroke="#9AA9B0" stroke-opacity=".6" stroke-width="2"/>
+          <rect x="50" y="104" width="9" height="270" rx="4.5" fill="#fff" opacity=".6"/>
+          <rect x="242" y="120" width="5" height="200" rx="2.5" fill="#fff" opacity=".45"/>
+          <g id="lid">
+            <rect x="62" y="20" width="176" height="32" rx="7" fill="url(#metal)"/>
+            <rect x="62" y="20" width="176" height="7" rx="3.5" fill="#F2F4F5" opacity=".8"/>
+            <path d="M66,45 H234" stroke="#6E757B" stroke-width="1.5" opacity=".5"/>
+          </g>
+          <g id="drop"></g>
+        </svg>
+        <button class="label" id="label" aria-label="Confiture de bons moments : ouvrir le menu"><img src="etiquette.jpg" alt=""></button>
+      </div>
+    </div>
+    <div class="under" id="under"></div>
+  </div>
+</section>
+
+<!-- Écrire un moment -->
+<section id="write" class="view">
+  <div class="wrap">
+    <div class="head"><h2>Un bon moment</h2></div>
+    <div class="postit" id="postit">
+      <label class="sr" for="txt">Ton bon moment</label>
+      <textarea id="txt" maxlength="600" placeholder="Quand ?&#10;Où ?&#10;Avec qui ?"></textarea>
+      <span class="when" id="today"></span>
+    </div>
+    <div class="dots" id="dots" role="group" aria-label="Couleur du papier"></div>
+    <div class="actions">
+      <button class="btn" id="save">Ajouter un ingrédient</button>
+      <button class="btn quiet" id="cancel">Annuler</button>
+    </div>
+  </div>
+</section>
+
+<!-- Tous les moments d'un pot -->
+<section id="list" class="view page">
+  <div class="wrap">
+    <div class="head"><h2 id="listTitle">Toute la confiture</h2><button class="link" id="listBack">Retour</button></div>
+    <div class="grid" id="grid"></div>
+  </div>
+</section>
+
+<!-- Étagère -->
+<section id="shelfView" class="view page">
+  <div class="wrap">
+    <div class="head"><h2>L'étagère</h2><button class="link" id="shelfBack">Retour</button></div>
+    <p class="note" style="margin:0;color:var(--soft)">Les confitures que tu as finies. Touche un pot pour le relire.</p>
+    <div class="shelf" id="shelf"></div>
+  </div>
+</section>
+
+<!-- Présentation -->
+<section id="intro" class="view intro">
+  <div class="wrap">
+    <img class="tag" src="etiquette.jpg" alt="Étiquette : Confiture de bons moments">
+    <p>Un fou rire, un repas entre amis, une rencontre, un mot d'enfant. Sur le moment, on se dit qu'on s'en souviendra. Trois mois plus tard, il n'en reste presque rien.</p>
+    <p>La confiture de bons moments les garde. Chaque fois que tu vis un bon moment, tu l'écris sur un petit papier et tu le glisses dans le pot. Un jour de blues, tu ouvres le pot et tu lis. À la fin de l'année, tu goûtes toute la confiture en famille, puis tu vides le pot et tu en commences une nouvelle.</p>
+    <h3>Mode d'emploi</h3>
+    <ol>
+      <li>Touche l'étiquette du pot.</li>
+      <li>Pour ajouter un moment, écris sur le papier. « Quand ? Où ? Avec qui ? » sont là pour t'aider et disparaissent dès que tu écris. Tu peux changer la couleur du papier. Touche « Ajouter un ingrédient » : le papier se roule et tombe dans le pot.</li>
+      <li>Pour déguster, sors les papiers un par un, au hasard, avec « Déguster un ingrédient », ou lis-les tous d'un coup avec « Tout manger ». Quand tu as fini, même au milieu, referme le pot.</li>
+      <li>Quand la confiture est finie, vide le pot. Elle part sur l'étagère, où tu peux la relire, et le pot est prêt pour une nouvelle confiture.</li>
+    </ol>
+    <p class="note">Tes moments restent dans ce téléphone et personne d'autre ne les lit. Si tu changes de téléphone ou si tu effaces les données du navigateur, ils sont perdus : de temps en temps, touche l'étiquette puis « Sauvegarder ».</p>
+    <p class="note" id="installTip">Pour avoir le pot sur ton écran d'accueil : sur iPhone, dans Safari, bouton Partager puis « Sur l'écran d'accueil » ; sur Android, dans Chrome, menu puis « Installer l'application ».</p>
+    <button class="btn" id="introGo">Ouvrir mon pot</button>
+    <p class="note" style="text-align:center">© Jean-Yves Reynaud</p>
+  </div>
+</section>
+
+<!-- Menu de l'étiquette -->
+<div class="sheet" id="sheet">
+  <div class="pane" role="dialog" aria-label="Que veux-tu faire ?">
+    <button class="btn" id="goWrite">Ajouter un moment</button>
+    <button class="btn alt" id="goTaste">Déguster</button>
+    <div class="more">
+      <button class="link" id="goShelf">L'étagère</button>
+      <button class="link" id="goSave">Sauvegarder</button>
+      <button class="link" id="goLoad">Restaurer</button>
+      <button class="link" id="goClose">Fermer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Lecture d'un papier -->
+<div class="reader" id="reader">
+  <div class="box">
+    <div class="paper" id="paper"><div class="txt" id="paperTxt"></div><div class="date" id="paperDate"></div></div>
+    <button class="btn" id="another">Un autre ingrédient</button>
+    <button class="btn alt" id="putBack">Revenir au pot</button>
+  </div>
+</div>
+
+<!-- Confirmation -->
+<div class="ask" id="ask">
+  <div class="pane" role="dialog" aria-modal="true" aria-labelledby="askText">
+    <p id="askText"></p>
+    <input id="askInput" aria-label="Nom de la confiture" maxlength="40">
+    <button class="btn" id="askYes"></button>
+    <button class="btn quiet" id="askAlt"></button>
+    <button class="btn quiet" id="askNo">Annuler</button>
+  </div>
+</div>
+
+<input type="file" id="file" accept="application/json,.json" class="sr" tabindex="-1">
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+'use strict';
+const KEY = 'confiture-de-bons-moments';
+const COLORS = {
+  jaune:  {paper:'#FCE9A6', roll:'#F7DD7E', edge:'#E2BF4C', name:'jaune'},
+  orange: {paper:'#F9BC74', roll:'#F59A2E', edge:'#D9781A', name:'orange'},
+  rouge:  {paper:'#F49A82', roll:'#E9512F', edge:'#C23A1E', name:'rouge'},
+  rose:   {paper:'#F8C9D3', roll:'#F3A9B9', edge:'#D9849A', name:'rose'},
+  bleu:   {paper:'#9FCFF2', roll:'#2E8FD6', edge:'#1E6DAA', name:'bleu'},
+  ciel:   {paper:'#CADBE8', roll:'#A9C1D6', edge:'#7F9CB6', name:'bleu-gris'},
+  vert:   {paper:'#B4DEA8', roll:'#3FA34D', edge:'#2C7E39', name:'vert'}
+};
+const CKEYS = Object.keys(COLORS);
+const $ = id => document.getElementById(id);
+
+/* ---------- Données ---------- */
+function load(){
+  try{ const d = JSON.parse(localStorage.getItem(KEY)); if(d && Array.isArray(d.pot)) return {pot:d.pot, etagere:Array.isArray(d.etagere)?d.etagere:[], vu:!!d.vu}; }catch(e){}
+  return {pot:[], etagere:[], vu:false};
+}
+let data = load();
+function store(){ try{ localStorage.setItem(KEY, JSON.stringify(data)); }catch(e){ toast("Le téléphone n'a pas pu enregistrer. Fais une sauvegarde."); } }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+const fmt = t => new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+const plural = (n,a,b) => n + ' ' + (n>1?b:a);
+
+/* ---------- Navigation ---------- */
+function show(id){
+  document.querySelectorAll('.view').forEach(v => v.classList.toggle('on', v.id===id));
+  window.scrollTo(0,0);
+}
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove('on'),2800); }
+
+/* ---------- Le pot ---------- */
+function rng(seed){ let h=2166136261; for(const c of seed){h^=c.charCodeAt(0); h=Math.imul(h,16777619);} return ()=>{h^=h<<13;h^=h>>>17;h^=h<<5;return ((h>>>0)%10000)/10000;}; }
+const SVGNS='http://www.w3.org/2000/svg';
+function el(tag, attrs){ const e=document.createElementNS(SVGNS,tag); for(const k in attrs) e.setAttribute(k,attrs[k]); return e; }
+function rollShape(color){
+  const c = COLORS[color] || COLORS.jaune;
+  const g = el('g',{});
+  g.append(el('rect',{x:-27,y:-9,width:54,height:18,rx:7,fill:c.roll}));
+  g.append(el('rect',{x:-27,y:-9,width:54,height:5,rx:2.5,fill:'#fff',opacity:.25}));
+  g.append(el('ellipse',{cx:24,cy:0,rx:6,ry:9,fill:c.paper,stroke:c.edge,'stroke-width':1.4}));
+  g.append(el('path',{d:'M24,-4 a3,4 0 1 1 -1,6',fill:'none',stroke:c.edge,'stroke-width':1.2}));
+  return g;
+}
+function slot(i, id){
+  const r = rng(id), perRow = 3, row = Math.floor(i/perRow), col = i%perRow;
+  const shift = row%2 ? 18 : 0;
+  let y = 388 - row*15 - r()*4;
+  if (y < 96) y = 96 + r()*(300);           // pot plein : les papiers se tassent
+  const x = 80 + col*66 + shift - 9 + r()*14;
+  return {x, y, a:(r()-.5)*40};
+}
+function drawRolls(){
+  const g = $('rolls'); g.textContent='';
+  data.pot.forEach((m,i) => {
+    const p = slot(i, m.id), outer = el('g',{transform:`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.a.toFixed(1)})`});
+    outer.append(rollShape(m.c)); g.append(outer);
+  });
+  const n = data.pot.length;
+  $('count').textContent = n ? plural(n,'moment dans le pot','moments dans le pot') : 'Le pot est vide';
+}
+
+/* État de l'accueil : fermé, ou ouvert pour déguster */
+let tasting = false;
+function renderUnder(){
+  const u = $('under'); u.textContent='';
+  const label = $('label');
+  label.classList.toggle('hint', !tasting && data.pot.length===0);
+  if (!tasting){
+    const p = document.createElement('p'); p.className='tip';
+    p.textContent = data.pot.length ? "Touche l'étiquette pour ajouter un moment ou déguster." : "Touche l'étiquette pour mettre ton premier bon moment dans le pot.";
+    u.append(p); return;
+  }
+  if (!data.pot.length){
+    const p=document.createElement('p'); p.className='tip'; p.textContent='Le pot est vide.'; u.append(p);
+  } else {
+    u.append(btn('Déguster un ingrédient','', draw));
+  }
+  const row = document.createElement('div'); row.className='row2';
+  if (data.pot.length) row.append(btn('Tout manger','alt', ()=>openList(data.pot,'Toute la confiture', 'home')));
+  row.append(btn('Refermer le pot','alt', closeJar));
+  u.append(row);
+  if (data.pot.length) u.append(btn('Vider le pot','quiet', emptyJar));
+}
+function btn(text, cls, fn){ const b=document.createElement('button'); b.className='btn '+cls; b.textContent=text; b.addEventListener('click',fn); return b; }
+function openJar(){ tasting = true; $('jar').classList.add('open'); deck=[]; renderUnder(); }
+function closeJar(){ tasting = false; $('jar').classList.remove('open'); renderUnder(); }
+function goHome(){ show('home'); drawRolls(); renderUnder(); }
+
+/* ---------- Menu de l'étiquette ---------- */
+$('label').addEventListener('click', () => { $('sheet').classList.add('on'); $('goWrite').focus(); });
+$('sheet').addEventListener('click', e => { if (e.target.id==='sheet') closeSheet(); });
+function closeSheet(){ $('sheet').classList.remove('on'); }
+$('goClose').addEventListener('click', closeSheet);
+$('goWrite').addEventListener('click', () => { closeSheet(); closeJar(); startWrite(); });
+$('goTaste').addEventListener('click', () => { closeSheet(); openJar(); });
+$('goShelf').addEventListener('click', () => { closeSheet(); openShelf(); });
+$('goSave').addEventListener('click', () => { closeSheet(); backup(); });
+$('goLoad').addEventListener('click', () => { closeSheet(); $('file').click(); });
+
+/* ---------- Écrire ---------- */
+let color = 'jaune';
+function paintDots(){
+  const d = $('dots'); d.textContent='';
+  CKEYS.forEach(k => {
+    const b = document.createElement('button'); b.className='dot'; b.style.background=COLORS[k].paper;
+    b.setAttribute('aria-label','Papier '+COLORS[k].name); b.setAttribute('aria-pressed', k===color);
+    b.addEventListener('click', () => { color=k; $('postit').style.setProperty('--paper',COLORS[k].paper); paintDots(); });
+    d.append(b);
+  });
+}
+function startWrite(){
+  const last = data.pot.length ? data.pot[data.pot.length-1].c : null;
+  const choices = CKEYS.filter(k => k!==last);
+  color = choices[Math.floor(Math.random()*choices.length)];
+  $('postit').classList.remove('rollup');
+  $('postit').style.setProperty('--paper', COLORS[color].paper);
+  $('txt').value=''; $('today').textContent = fmt(Date.now());
+  paintDots(); show('write'); setTimeout(()=>$('txt').focus(), 50);
+}
+$('cancel').addEventListener('click', goHome);
+$('save').addEventListener('click', () => {
+  const text = $('txt').value.trim();
+  if (!text){ toast('Écris ton moment avant de le mettre dans le pot.'); $('txt').focus(); return; }
+  const m = {id:uid(), t:Date.now(), text, c:color};
+  data.pot.push(m); store();
+  $('txt').blur();
+  const p = $('postit'); p.classList.add('rollup');
+  setTimeout(() => dropIn(m), 520);
+});
+function dropIn(m){
+  show('home'); tasting=false; renderUnder();
+  drawRolls();
+  const rolls = $('rolls'), last = rolls.lastChild;
+  if (last) last.style.visibility='hidden';
+  const jar = $('jar');
+  setTimeout(() => jar.classList.add('open'), 80);
+  setTimeout(() => {
+    const p = slot(data.pot.length-1, m.id);
+    const pos = el('g',{transform:`translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${p.a.toFixed(1)})`});
+    const f = el('g',{class:'fall'}); f.append(rollShape(m.c)); pos.append(f);
+    $('drop').textContent=''; $('drop').append(pos);
+    f.addEventListener('animationend', () => { if(last) last.style.visibility=''; $('drop').textContent=''; jar.classList.remove('open'); toast('Un bon moment de plus dans le pot.'); }, {once:true});
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches){ if(last) last.style.visibility=''; $('drop').textContent=''; jar.classList.remove('open'); }
+  }, 650);
+}
+
+/* ---------- Déguster ---------- */
+let deck = [];
+function draw(){
+  if (!data.pot.length) return;
+  if (!deck.length){ deck = data.pot.map((_,i)=>i); for(let i=deck.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[deck[i],deck[j]]=[deck[j],deck[i]];} }
+  const m = data.pot[deck.pop()];
+  const paper = $('paper');
+  paper.style.setProperty('--paper',(COLORS[m.c]||COLORS.jaune).paper);
+  $('paperTxt').textContent = m.text; $('paperDate').textContent = fmt(m.t);
+  paper.style.animation='none'; void paper.offsetWidth; paper.style.animation='';
+  $('another').textContent = deck.length ? 'Un autre ingrédient' : 'Tu as tout dégusté. Recommencer';
+  $('reader').classList.add('on'); $('another').focus();
+}
+$('another').addEventListener('click', draw);
+$('putBack').addEventListener('click', () => $('reader').classList.remove('on'));
+
+/* ---------- Tout lire ---------- */
+let listReturn = 'home';
+function openList(items, title, back){
+  listReturn = back; $('listTitle').textContent = title;
+  const g = $('grid'); g.textContent='';
+  if (!items.length){ const p=document.createElement('p'); p.className='empty'; p.textContent='Aucun papier.'; g.append(p); }
+  items.slice().sort((a,b)=>a.t-b.t).forEach(m => {
+    const d = document.createElement('div'); d.className='paper';
+    d.style.setProperty('--paper',(COLORS[m.c]||COLORS.jaune).paper);
+    d.style.setProperty('--r', ((rng(m.id)()-.5)*4).toFixed(1)+'deg');
+    const t = document.createElement('div'); t.className='txt'; t.textContent=m.text;
+    const w = document.createElement('div'); w.className='date'; w.textContent=fmt(m.t);
+    d.append(t,w); g.append(d);
+  });
+  show('list');
+}
+$('listBack').addEventListener('click', () => { if (listReturn==='shelf') openShelf(); else { show('home'); renderUnder(); } });
+
+/* ---------- Vider le pot ---------- */
+function ask({text, input, yes, alt, onYes, onAlt}){
+  $('askText').textContent = text;
+  const inp = $('askInput'); inp.style.display = input==null ? 'none' : ''; if (input!=null) inp.value = input;
+  $('askYes').textContent = yes; $('askAlt').style.display = alt ? '' : 'none'; $('askAlt').textContent = alt||'';
+  $('askYes').onclick = () => { $('ask').classList.remove('on'); onYes(inp.value.trim()); };
+  $('askAlt').onclick = () => { $('ask').classList.remove('on'); onAlt && onAlt(); };
+  $('ask').classList.add('on'); (input!=null ? inp : $('askYes')).focus();
+}
+$('askNo').addEventListener('click', () => $('ask').classList.remove('on'));
+function emptyJar(){
+  const n = data.pot.length, years = data.pot.map(m=>new Date(m.t).getFullYear());
+  const y0 = Math.min(...years), y1 = Math.max(...years);
+  ask({
+    text: `Vider le pot ? Tes ${plural(n,'moment','moments')} partent sur l'étagère, sous ce nom :`,
+    input: 'Confiture ' + (y0===y1 ? y0 : y0+'-'+y1),
+    yes: "Ranger sur l'étagère et vider",
+    alt: 'Vider sans rien garder',
+    onYes: name => {
+      data.etagere.unshift({id:uid(), nom:name||('Confiture '+y1), vide:Date.now(), moments:data.pot});
+      data.pot = []; store(); closeJar(); drawRolls(); toast("La confiture est sur l'étagère. Le pot est prêt.");
+    },
+    onAlt: () => ask({
+      text: `Effacer pour de bon ces ${plural(n,'moment','moments')} ? On ne pourra plus les relire.`,
+      yes: 'Effacer', onYes: () => { data.pot=[]; store(); closeJar(); drawRolls(); toast('Le pot est vide.'); }
+    })
+  });
+}
+
+/* ---------- Étagère ---------- */
+function miniJar(seed){
+  const s = el('svg',{viewBox:'0 0 40 52','aria-hidden':'true'});
+  s.append(el('rect',{x:8,y:2,width:24,height:6,rx:2,fill:'#B9BEC3'}));
+  s.append(el('rect',{x:5,y:8,width:30,height:42,rx:6,fill:'#F4F1EC',stroke:'#9AA9B0','stroke-width':1.5}));
+  const r = rng(seed);
+  for (let i=0;i<6;i++){ const k=CKEYS[Math.floor(r()*CKEYS.length)]; s.append(el('rect',{x:9+(i%2)*11,y:40-Math.floor(i/2)*7,width:11,height:5,rx:2,fill:COLORS[k].roll})); }
+  s.append(el('rect',{x:7,y:20,width:26,height:12,rx:2,fill:'#fff',stroke:'#D9262E','stroke-width':1.5}));
+  return s;
+}
+function openShelf(){
+  const s = $('shelf'); s.textContent='';
+  if (!data.etagere.length){ const p=document.createElement('p'); p.className='empty'; p.textContent="L'étagère est vide. Quand tu vides le pot, la confiture finie vient ici."; s.append(p); }
+  data.etagere.forEach(j => {
+    const b = document.createElement('button'); b.className='shelfjar';
+    const txt = document.createElement('div');
+    const nm = document.createElement('b'); nm.textContent = j.nom;
+    const info = document.createElement('span'); info.textContent = `${plural(j.moments.length,'moment','moments')}, pot vidé le ${fmt(j.vide)}`;
+    txt.append(nm, info); b.append(miniJar(j.id), txt);
+    b.addEventListener('click', () => openList(j.moments, j.nom, 'shelf'));
+    s.append(b);
+  });
+  show('shelfView');
+}
+$('shelfBack').addEventListener('click', goHome);
+
+/* ---------- Sauvegarde ---------- */
+async function backup(){
+  const name = 'confiture-' + new Date().toISOString().slice(0,10) + '.json';
+  const blob = new Blob([JSON.stringify({app:'confiture-de-bons-moments', version:1, pot:data.pot, etagere:data.etagere}, null, 1)], {type:'application/json'});
+  try{
+    const f = new File([blob], name, {type:'application/json'});
+    if (navigator.canShare && navigator.canShare({files:[f]})){ await navigator.share({files:[f], title:'Ma confiture de bons moments'}); return; }
+  }catch(e){ if (e && e.name==='AbortError') return; }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  toast('Sauvegarde enregistrée : ' + name);
+}
+$('file').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value=''; if (!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.pot)) throw 0;
+    const clean = arr => (Array.isArray(arr)?arr:[]).filter(m => m && typeof m.text==='string').map(m => ({id:String(m.id||uid()), t:Number(m.t)||Date.now(), text:m.text.slice(0,600), c:COLORS[m.c]?m.c:'jaune'}));
+    const pot = clean(d.pot), et = (Array.isArray(d.etagere)?d.etagere:[]).map(j => ({id:String(j.id||uid()), nom:String(j.nom||'Confiture').slice(0,40), vide:Number(j.vide)||Date.now(), moments:clean(j.moments)}));
+    ask({
+      text: `Restaurer cette sauvegarde (${plural(pot.length,'moment','moments')} dans le pot, ${plural(et.length,'pot','pots')} sur l'étagère) ? Elle remplace ce qu'il y a dans l'app.`,
+      yes: 'Restaurer',
+      onYes: () => { data.pot=pot; data.etagere=et; store(); goHome(); toast('Sauvegarde restaurée.'); }
+    });
+  }catch(err){ toast("Ce fichier n'est pas une sauvegarde de la confiture."); }
+});
+
+/* ---------- Présentation ---------- */
+$('openIntro').addEventListener('click', () => show('intro'));
+$('introGo').addEventListener('click', () => { data.vu = true; store(); goHome(); });
+if (matchMedia('(display-mode: standalone)').matches || navigator.standalone) $('installTip').style.display='none';
+
+document.addEventListener('keydown', e => {
+  if (e.key!=='Escape') return;
+  if ($('ask').classList.contains('on')) $('ask').classList.remove('on');
+  else if ($('reader').classList.contains('on')) $('reader').classList.remove('on');
+  else if ($('sheet').classList.contains('on')) closeSheet();
+});
+
+/* ---------- Démarrage ---------- */
+if (data.vu) goHome(); else { drawRolls(); renderUnder(); show('intro'); }
+if ('serviceWorker' in navigator) window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "Confiture de bons moments",
+  "short_name": "Confiture",
+  "description": "Un pot pour garder tes bons moments et les relire les jours de blues.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#EFEAE2",
+  "theme_color": "#EFEAE2",
+  "icons": [
+    {"src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
